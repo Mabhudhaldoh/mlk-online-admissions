@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from "react";
-import "./admissions-background.css";
 import mainLogo from "../../logo.png";
 import infantsLogo from "../../schools/infants.png";
 import juniorLogo from "../../schools/junior.png";
