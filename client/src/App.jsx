@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import "./admissions-background.css";
 import mainLogo from "../../logo.png";
 import infantsLogo from "../../schools/infants.png";
 import juniorLogo from "../../schools/junior.png";
@@ -80,6 +81,5 @@ export default function App() {
   const [page,setPage]=useState("home"),[token,setToken]=useState(()=>sessionStorage.getItem("mlk_admin_token")||""),[admin,setAdmin]=useState(()=>{try{return JSON.parse(sessionStorage.getItem("mlk_admin")||"null");}catch{return null;}}),[selectedSchool,setSelectedSchool]=useState("High School");
   const login=(t,a)=>{sessionStorage.setItem("mlk_admin_token",t);sessionStorage.setItem("mlk_admin",JSON.stringify(a));setToken(t);setAdmin(a);setPage("admin");};
   const logout=()=>{sessionStorage.removeItem("mlk_admin_token");sessionStorage.removeItem("mlk_admin");setToken("");setAdmin(null);setPage("login");};
-  const home=page==="home"||page==="apply"||page==="track";
   return <><Header admin={!!token&&!!admin} onHome={()=>setPage("home")} onAdmin={()=>setPage(token&&admin?"admin":"login")}/>{page==="home"&&<PublicHome onApply={school=>{setSelectedSchool(school||"High School");setPage("apply");}} onTrack={()=>setPage("track")}/ >}{page==="apply"&&<ApplicationForm initialLevel={selectedSchool} onBack={()=>setPage("home")}/ >}{page==="track"&&<TrackForm onBack={()=>setPage("home")}/ >}{page==="login"&&<AdminLogin onLogin={login} onBack={()=>setPage("home")}/ >}{page==="admin"&&token&&admin&&<AdminDashboard token={token} admin={admin} onLogout={logout}/ >}{page==="admin"&&(!token||!admin)&&<AdminLogin onLogin={login} onBack={()=>setPage("home")}/ >}</>;
 }
