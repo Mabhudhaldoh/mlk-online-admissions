@@ -341,3 +341,6 @@
  .track-reference>span:first-child{width:100%}
  .hero-main-logo{width:72%;padding:14px}
 }
+
+/* Keep the tracking page centered at its intended full width. */
+.form-shell.narrow.tracking-shell{max-width:none}
