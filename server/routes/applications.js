@@ -9,7 +9,7 @@ import { requireAdmin } from "../middleware/auth.js";
 const router = Router();
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 3 * 1024 * 1024, files: 4 },
+  limits: { fileSize: 5 * 1024 * 1024, files: 4 },
   fileFilter: (req, file, cb) => {
     const allowed = ["application/pdf", "image/jpeg", "image/png"];
     cb(allowed.includes(file.mimetype) ? null : new Error("Only PDF, JPG and PNG files are accepted."), allowed.includes(file.mimetype));
