@@ -344,3 +344,94 @@
 
 /* Keep the tracking page centered at its intended full width. */
 .form-shell.narrow.tracking-shell{max-width:none}
+
+
+/* Readability and download-centred dashboard refinement */
+:root{
+  font-family:'DM Sans',Arial,sans-serif;
+  font-size:16px;
+  color:#18243a;
+}
+body{font-size:16px;line-height:1.55}
+button,input,select,textarea{font-size:15px}
+.field>span{font-size:14px!important;font-weight:700;color:#24344e;letter-spacing:0!important}
+.field input,.field select,.field textarea{font-size:16px!important;min-height:50px!important;padding:13px 15px!important;color:#17243a}
+.field input::placeholder,.field textarea::placeholder{color:#78869a;opacity:1}
+.admissions-intro h1,.tracking-hero h1{font-family:'DM Sans',Arial,sans-serif!important;font-weight:700!important;letter-spacing:-1.1px}
+.admissions-intro p,.tracking-hero>p{font-size:16px!important;line-height:1.75!important}
+.eyebrow{font-size:12px;letter-spacing:1.8px}
+.progress-label b,.progress-label span,.progress-steps span{font-size:13px!important}
+.progress-steps b{width:29px;height:29px;font-size:12px}
+.form-section-title h2{font-size:25px!important;font-weight:700}
+.form-section-title p{font-size:14px!important;line-height:1.65}
+.form-section-title>b{font-family:'DM Sans',Arial,sans-serif!important;font-size:18px!important}
+.upload-box{min-height:112px;padding:20px}
+.upload-box b{font-size:15px}
+.upload-box small,.upload-box span{font-size:13px}
+.declaration label{font-size:14px!important;line-height:1.65}
+.submit-row>span{font-size:13px!important}
+.submit-row .primary,.primary{font-size:15px;font-weight:700;min-height:48px}
+.back-link{font-size:14px}
+.track-card-heading b{font-size:17px}
+.track-card-heading small{font-size:13px}
+.track-reference>b{font-family:'DM Sans',Arial,sans-serif!important;font-size:16px}
+.timeline-heading b{font-family:'DM Sans',Arial,sans-serif!important;font-size:17px}
+.timeline-step>div>b{font-size:13px}
+.timeline-step>div>small{font-size:12px}
+.track-privacy{font-size:12px;line-height:1.7}
+.admin-main{padding:40px}
+.admin-top h1{font:700 36px/1.2 'DM Sans',Arial,sans-serif}
+.admin-top p,.panel-head p{font-size:15px;line-height:1.6}
+.stat-card{padding:23px;border-radius:10px}
+.stat-card span{font-size:14px;color:#536176}
+.stat-card b{font:700 34px 'DM Sans',Arial,sans-serif}
+.stat-card small{font-size:12px}
+.panel-head h2{font:700 24px 'DM Sans',Arial,sans-serif}
+.total-tag{font-size:13px}
+.filters input,.filters select{min-height:48px;font-size:14px}
+th{font-size:11px;padding:15px 17px}
+td{font-size:14px;padding:17px}
+td small{font-size:12px}
+.small-button{font-size:13px;padding:9px 13px;border-radius:6px}
+.review-modal{width:min(640px,100%);padding:38px}
+.review-modal h2{font:700 30px 'DM Sans',Arial,sans-serif}
+.review-modal h3{font:700 20px 'DM Sans',Arial,sans-serif}
+.detail-grid small{font-size:11px}
+.detail-grid b{font-size:14px;line-height:1.5}
+.documents-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:25px 0 13px}
+.documents-heading h3{margin:0 0 4px!important}
+.documents-heading p{margin:0;color:#748197;font-size:13px}
+.documents-heading>span{white-space:nowrap;background:#edf4ef;color:#276b43;border-radius:20px;padding:7px 11px;font-size:12px;font-weight:700}
+.doc-links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.doc-links .document-download{display:flex;align-items:center;gap:11px;text-align:left;min-height:76px;padding:12px;border:1px solid #dce3ec;border-radius:9px;background:#fbfcfe;color:#263750;transition:.18s}
+.doc-links .document-download:not(:disabled):hover{border-color:#c71932;background:#fff8f8;transform:translateY(-1px)}
+.document-download:disabled{opacity:.62;cursor:not-allowed;background:#f5f6f8}
+.document-symbol{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:9px;background:#f5e9eb;color:#b51f34;font-size:21px;font-weight:700}
+.document-copy{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.document-copy b{font-size:13px;color:#1d2d47}
+.document-copy small{font-size:11px;color:#78869a;overflow-wrap:anywhere}
+.document-state{font-size:10px;font-weight:700}
+.document-state.is-ready{color:#247345}
+.document-state.is-missing{color:#9a6570}
+.application-pdf-download{width:100%;display:flex;align-items:center;gap:13px;text-align:left;border:1px solid #d8b66f;background:linear-gradient(110deg,#14284b,#203d68);color:#fff;padding:16px 18px;border-radius:10px;margin:8px 0 15px;transition:.18s}
+.application-pdf-download:hover{box-shadow:0 8px 20px #14284b22;transform:translateY(-1px)}
+.application-pdf-download>span:first-child{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#d9ae5a;color:#14284b;font-size:23px;font-weight:700}
+.application-pdf-download>span:last-child{display:flex;flex-direction:column;gap:4px}
+.application-pdf-download b{font-size:14px}
+.application-pdf-download small{font-size:12px;color:#d9e2f0}
+.review-modal .status-form .field>span{font-size:14px!important}
+@media(max-width:700px){
+  .admin-main{padding:24px 14px}
+  .admin-top h1{font-size:30px}
+  .review-modal{padding:30px 18px}
+  .doc-links{grid-template-columns:1fr}
+  .documents-heading{align-items:flex-start;flex-direction:column}
+  .admissions-intro h1{font-size:32px}
+  .admissions-intro p,.tracking-hero>p{font-size:14px!important}
+  .form-section-title h2{font-size:21px!important}
+}
+@media(max-width:420px){
+  .field input,.field select,.field textarea{font-size:16px!important}
+  .progress-steps span{font-size:12px!important}
+  .upload-box{padding:15px}
+}
