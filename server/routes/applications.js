@@ -74,7 +74,7 @@ router.post("/", submitLimit, uploadFields, async (req, res) => {
   });
 
   const pdf = await createApplicationPdf(application);
-  const schoolEmail = process.env.SCHOOL_ADMISSIONS_EMAIL || "enrolment@mlkschools.ac.zw";
+  const schoolEmail = "enrolment@mlkschools.ac.zw";
   const deliveries = await Promise.allSettled([
     sendMail({
       to: schoolEmail,
@@ -115,7 +115,7 @@ router.post("/", submitLimit, uploadFields, async (req, res) => {
 router.get("/track/:reference", async (req, res) => {
   const email = String(req.query.email || "").toLowerCase().trim();
   const application = await Application.findOne({ reference: req.params.reference.toUpperCase(), "guardian.email": email })
-    .select("reference schoolLevel classApplyingFor learner.firstName learner.surname status statusHistory.createdAt createdAt updatedAt");
+    .select("reference schoolLevel classApplyingFor learner.firstName learner.surname status statusHistory.status statusHistory.note statusHistory.changedBy statusHistory.changedAt createdAt updatedAt");
   if (!application) return res.status(404).json({ message: "No application was found. Check the reference number and parent/guardian email." });
   res.json({ application });
 });
@@ -186,7 +186,7 @@ router.patch("/:id/status", requireAdmin, async (req, res) => {
   application.decisionReason = String(req.body.decisionReason || "").slice(0, 1000);
   application.statusHistory.push({status:application.status,note:application.decisionReason || `Status changed from ${previousStatus} to ${application.status}.`,changedBy:req.admin.email,changedAt:new Date()});
   await application.save();
-  const schoolEmail = process.env.SCHOOL_ADMISSIONS_EMAIL || "enrolment@mlkschools.ac.zw";
+  const schoolEmail = "enrolment@mlkschools.ac.zw";
   const deliveries = await Promise.allSettled([
     sendMail({to:application.guardian.email,subject:`MLK admissions application update – ${application.reference}`,text:`Dear ${application.guardian.fullName},\\n\\nThe status of your 2027 application (${application.reference}) has been updated from ${previousStatus} to: ${application.status}.\\n\\nMessage from the Admissions Office: ${application.decisionReason || "Please contact the school if you need further information."}\\n\\nKind regards,\\nAdmissions Office\\nMartin Luther King Jnr Family of Schools`}),
     sendMail({to:schoolEmail,subject:`Admissions update – ${application.reference}: ${application.status}`,text:`An admissions application has been updated.\\n\\nReference: ${application.reference}\\nLearner: ${application.learner.firstName} ${application.learner.surname}\\nSchool: ${application.schoolLevel}\\nClass: ${application.classApplyingFor}\\nPrevious status: ${previousStatus}\\nNew status: ${application.status}\\nUpdated by: ${req.admin.email}\\nMessage to parent: ${application.decisionReason || "No additional message."}\\n\\nPlease review the application in the MLK Online Admissions staff dashboard.`})
