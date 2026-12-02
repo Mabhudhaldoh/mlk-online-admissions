@@ -435,3 +435,15 @@ td small{font-size:12px}
   .progress-steps span{font-size:12px!important}
   .upload-box{padding:15px}
 }
+
+
+/* Stronger campus-photo visibility on the admissions application page */
+.admissions-shell {
+  background-image: linear-gradient(rgba(247,249,252,.43), rgba(247,249,252,.52)), url('../../backgrd.png') !important;
+  background-size: cover !important;
+  background-position: center top !important;
+  background-attachment: fixed !important;
+}
+@media (max-width:700px) {
+  .admissions-shell { background-attachment: scroll !important; }
+}
