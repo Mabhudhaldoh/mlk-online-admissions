@@ -37,7 +37,7 @@ const applicationSchema = new mongoose.Schema({
     transferLetter: { type: attachmentSchema, default: null }
   },
   declarationAccepted: { type: Boolean, required: true },
-  status: { type: String, enum: ["Submitted", "Under Review", "Shortlisted", "Offered", "Waitlisted", "Not Successful"], default: "Submitted", index: true },
+  status: { type: String, enum: ["Submitted", "Under Review", "Correction Required", "Shortlisted", "Offered", "Waitlisted", "Not Successful"], default: "Submitted", index: true },
   adminNotes: { type: String, default: "" },
   decisionReason: { type: String, default: "" },
   statusHistory: [{ status: String, note: String, changedBy: String, changedAt: { type: Date, default: Date.now } }],
