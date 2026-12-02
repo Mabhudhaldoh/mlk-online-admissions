@@ -74,7 +74,7 @@ router.post("/", submitLimit, uploadFields, async (req, res) => {
   });
 
   const pdf = await createApplicationPdf(application);
-  const schoolEmail = process.env.SCHOOL_ADMISSIONS_EMAIL;
+  const schoolEmail = process.env.SCHOOL_ADMISSIONS_EMAIL || "enrolment@mlkschools.ac.zw";
   const deliveries = await Promise.allSettled([
     sendMail({
       to: schoolEmail,
@@ -176,21 +176,24 @@ router.get("/:id", requireAdmin, async (req, res) => {
 });
 
 router.patch("/:id/status", requireAdmin, async (req, res) => {
-  const allowed = ["Under Review", "Shortlisted", "Offered", "Waitlisted", "Not Successful"];
+  const allowed = ["Under Review", "Correction Required", "Shortlisted", "Offered", "Waitlisted", "Not Successful"];
   if (!allowed.includes(req.body.status)) return res.status(400).json({ message: "Invalid status." });
   const application = await Application.findById(req.params.id);
   if (!application) return res.status(404).json({ message: "Application not found." });
+  const previousStatus = application.status;
   application.status = req.body.status;
-  application.adminNotes = String(req.body.adminNotes || application.adminNotes || "").slice(0, 3000);
+  application.adminNotes = String(req.body.adminNotes || "").slice(0, 3000);
   application.decisionReason = String(req.body.decisionReason || "").slice(0, 1000);
-  application.statusHistory.push({ status: application.status, note: application.decisionReason, changedBy: req.admin.email });
+  application.statusHistory.push({status:application.status,note:application.decisionReason || `Status changed from ${previousStatus} to ${application.status}.`,changedBy:req.admin.email,changedAt:new Date()});
   await application.save();
-  await sendMail({
-    to: application.guardian.email,
-    subject: `MLK admissions application update – ${application.reference}`,
-    text: `Dear ${application.guardian.fullName},\n\nThe status of your 2027 application (${application.reference}) has been updated to: ${application.status}.\n${application.decisionReason ? `\nMessage from the Admissions Office: ${application.decisionReason}\n` : "\nPlease contact the school admissions office if you need further information.\n"}\nKind regards,\nMartin Luther King Jnr Family of Schools`
-  });
-  res.json({ message: "Application status updated and parent notified.", application: { reference: application.reference, status: application.status } });
+  const schoolEmail = process.env.SCHOOL_ADMISSIONS_EMAIL || "enrolment@mlkschools.ac.zw";
+  const deliveries = await Promise.allSettled([
+    sendMail({to:application.guardian.email,subject:`MLK admissions application update – ${application.reference}`,text:`Dear ${application.guardian.fullName},\\n\\nThe status of your 2027 application (${application.reference}) has been updated from ${previousStatus} to: ${application.status}.\\n\\nMessage from the Admissions Office: ${application.decisionReason || "Please contact the school if you need further information."}\\n\\nKind regards,\\nAdmissions Office\\nMartin Luther King Jnr Family of Schools`}),
+    sendMail({to:schoolEmail,subject:`Admissions update – ${application.reference}: ${application.status}`,text:`An admissions application has been updated.\\n\\nReference: ${application.reference}\\nLearner: ${application.learner.firstName} ${application.learner.surname}\\nSchool: ${application.schoolLevel}\\nClass: ${application.classApplyingFor}\\nPrevious status: ${previousStatus}\\nNew status: ${application.status}\\nUpdated by: ${req.admin.email}\\nMessage to parent: ${application.decisionReason || "No additional message."}\\n\\nPlease review the application in the MLK Online Admissions staff dashboard.`})
+  ]);
+  ["Parent status update","Enrolment office status update"].forEach((label,i)=>application.emailLog.push({label,success:deliveries[i].status==="fulfilled",error:deliveries[i].status==="rejected"?String(deliveries[i].reason?.message||"Email delivery failed").slice(0,500):""}));
+  await application.save();
+  res.json({message:"Application status saved.",emailDelivery:{parent:deliveries[0].status==="fulfilled",school:deliveries[1].status==="fulfilled"},application:{reference:application.reference,status:application.status}});
 });
 
 router.get("/export/list.csv", requireAdmin, async (req, res) => {
