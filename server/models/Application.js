@@ -34,7 +34,7 @@ const applicationSchema = new mongoose.Schema({
   attachments: {
     birthCertificate: { type: attachmentSchema, required: true },
     latestReport: { type: attachmentSchema, required: true },
-    passportPhoto: { type: attachmentSchema, required: true },
+    passportPhoto: { type: attachmentSchema, default: null },
     transferLetter: { type: attachmentSchema, default: null }
   },
   declarationAccepted: { type: Boolean, required: true },
