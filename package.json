@@ -9,7 +9,8 @@
     "dev:client": "vite --config client/vite.config.js",
     "build": "vite build --config client/vite.config.js",
     "start": "node server/index.js",
-    "seed-admin": "node server/scripts/seedAdmin.js"
+    "seed-admin": "node server/scripts/seedAdmin.js",
+    "seed-additional-admin": "node server/scripts/seedAdditionalAdmin.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
