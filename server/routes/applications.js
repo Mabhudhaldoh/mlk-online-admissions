@@ -3,7 +3,6 @@ import multer from "multer";
 import rateLimit from "express-rate-limit";
 import Application from "../models/Application.js";
 import { sendMail } from "../services/mailer.js";
-import { sendWhatsAppNotification, SCHOOL_WHATSAPP } from "../services/whatsapp.js";
 import { createApplicationPdf } from "../services/applicationPdf.js";
 import { requireAdmin } from "../middleware/auth.js";
 
@@ -46,9 +45,6 @@ router.post("/", submitLimit, uploadFields, async (req, res) => {
   const required = ["firstName", "surname", "dateOfBirth", "gender", "nationality"];
   if (required.some(k => !String(learner[k] || "").trim())) return res.status(400).json({ message: "Please complete all required learner details." });
   if (["fullName", "nationalId", "relationship", "phone", "email", "address"].some(k => !String(guardian[k] || "").trim())) return res.status(400).json({ message: "Please complete all required parent/guardian details." });
-  guardian.whatsappNumber = String(guardian.whatsappNumber || "").trim();
-  guardian.whatsappConsent = guardian.whatsappConsent === true || guardian.whatsappConsent === "true";
-  if (guardian.whatsappConsent && !guardian.whatsappNumber) return res.status(400).json({ message: "Enter a WhatsApp number if you agree to receive WhatsApp notifications." });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardian.email)) return res.status(400).json({ message: "Enter a valid parent/guardian email address." });
   if (body.declarationAccepted !== "true") return res.status(400).json({ message: "You must accept the declaration before submitting." });
 
@@ -92,15 +88,6 @@ router.post("/", submitLimit, uploadFields, async (req, res) => {
       attachments: [{ filename: `Application_${application.reference}.pdf`, content: pdf }]
     })
   ]);
-  const whatsappJobs = [
-    sendWhatsAppNotification({ to: SCHOOL_WHATSAPP, recipientName: "MLK Enrolment Office", learnerName: `${learner.firstName} ${learner.surname}`, reference: application.reference, status: "Application submitted", schoolLevel: application.schoolLevel, classApplyingFor: application.classApplyingFor }),
-    ...(guardian.whatsappConsent && guardian.whatsappNumber ? [sendWhatsAppNotification({ to: guardian.whatsappNumber, recipientName: guardian.fullName, learnerName: `${learner.firstName} ${learner.surname}`, reference: application.reference, status: "Application successfully submitted", schoolLevel: application.schoolLevel, classApplyingFor: application.classApplyingFor })] : [])
-  ];
-  const whatsappDeliveries = await Promise.allSettled(whatsappJobs);
-  ["School submission notification", ...(guardian.whatsappConsent && guardian.whatsappNumber ? ["Parent submission confirmation"] : [])].forEach((label, i) => application.whatsappLog.push({
-    label, success: whatsappDeliveries[i].status === "fulfilled",
-    error: whatsappDeliveries[i].status === "rejected" ? String(whatsappDeliveries[i].reason?.message || "WhatsApp delivery failed").slice(0, 500) : ""
-  }));
   const labels = ["School notification", "Parent acknowledgement"];
   deliveries.forEach((delivery, i) => {
     application.emailLog.push({
@@ -117,7 +104,6 @@ router.post("/", submitLimit, uploadFields, async (req, res) => {
     reference: application.reference,
     status: application.status,
     emailDelivery: { school: schoolSent, parent: parentSent },
-    whatsappDelivery: { school: whatsappDeliveries[0]?.status === "fulfilled", parent: guardian.whatsappConsent && guardian.whatsappNumber ? whatsappDeliveries[1]?.status === "fulfilled" : false },
     notice: schoolSent && parentSent ? "" : "Your application reference has been created, but one or more emails could not be delivered. Please keep your reference and contact the school if you do not receive an acknowledgement."
   });
 });
@@ -202,18 +188,10 @@ router.patch("/:id/status", requireAdmin, async (req, res) => {
     sendMail({to:schoolEmail,subject:`Admissions update – ${application.reference}: ${application.status}`,text:`An admissions application has been updated.\\n\\nReference: ${application.reference}\\nLearner: ${application.learner.firstName} ${application.learner.surname}\\nSchool: ${application.schoolLevel}\\nClass: ${application.classApplyingFor}\\nPrevious status: ${previousStatus}\\nNew status: ${application.status}\\nUpdated by: ${req.admin.email}\\nMessage to parent: ${application.decisionReason || "No additional message."}\\n\\nPlease review the application in the MLK Online Admissions staff dashboard.`})
   ]);
   ["Parent status update","Enrolment office status update"].forEach((label,i)=>application.emailLog.push({label,success:deliveries[i].status==="fulfilled",error:deliveries[i].status==="rejected"?String(deliveries[i].reason?.message||"Email delivery failed").slice(0,500):""}));
-  const whatsappJobs = [
-    sendWhatsAppNotification({ to: SCHOOL_WHATSAPP, recipientName: "MLK Enrolment Office", learnerName: `${application.learner.firstName} ${application.learner.surname}`, reference: application.reference, status: application.status, schoolLevel: application.schoolLevel, classApplyingFor: application.classApplyingFor }),
-    ...(application.guardian.whatsappConsent && application.guardian.whatsappNumber ? [sendWhatsAppNotification({ to: application.guardian.whatsappNumber, recipientName: application.guardian.fullName, learnerName: `${application.learner.firstName} ${application.learner.surname}`, reference: application.reference, status: application.status, schoolLevel: application.schoolLevel, classApplyingFor: application.classApplyingFor })] : [])
-  ];
-  const whatsappDeliveries = await Promise.allSettled(whatsappJobs);
-  ["Enrolment office status update", ...(application.guardian.whatsappConsent && application.guardian.whatsappNumber ? ["Parent status update"] : [])].forEach((label, i) => application.whatsappLog.push({
-    label, success: whatsappDeliveries[i].status === "fulfilled",
-    error: whatsappDeliveries[i].status === "rejected" ? String(whatsappDeliveries[i].reason?.message || "WhatsApp delivery failed").slice(0, 500) : ""
-  }));
+
 
   await application.save();
-  res.json({message:"Application status saved.",emailDelivery:{parent:deliveries[0].status==="fulfilled",school:deliveries[1].status==="fulfilled"},whatsappDelivery:{school:whatsappDeliveries[0]?.status==="fulfilled",parent:application.guardian.whatsappConsent&&application.guardian.whatsappNumber?whatsappDeliveries[1]?.status==="fulfilled":false},application:{reference:application.reference,status:application.status}});
+  res.json({message:"Application status saved.",emailDelivery:{parent:deliveries[0].status==="fulfilled",school:deliveries[1].status==="fulfilled"},application:{reference:application.reference,status:application.status}});
 });
 
 router.get("/export/list.csv", requireAdmin, async (req, res) => {
