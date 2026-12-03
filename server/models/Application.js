@@ -27,6 +27,8 @@ const applicationSchema = new mongoose.Schema({
     nationalId: { type: String, trim: true, default: "" },
     relationship: { type: String, required: true },
     phone: { type: String, required: true },
+    whatsappNumber: { type: String, trim: true, default: "" },
+    whatsappConsent: { type: Boolean, default: false },
     alternativePhone: { type: String, default: "" },
     email: { type: String, required: true, lowercase: true, trim: true },
     address: { type: String, required: true }
@@ -42,7 +44,8 @@ const applicationSchema = new mongoose.Schema({
   adminNotes: { type: String, default: "" },
   decisionReason: { type: String, default: "" },
   statusHistory: [{ status: String, note: String, changedBy: String, changedAt: { type: Date, default: Date.now } }],
-  emailLog: [{ label: String, sentAt: { type: Date, default: Date.now }, success: Boolean, error: String }]
+  emailLog: [{ label: String, sentAt: { type: Date, default: Date.now }, success: Boolean, error: String }],
+  whatsappLog: [{ label: String, sentAt: { type: Date, default: Date.now }, success: Boolean, error: String }]
 }, { timestamps: true });
 
 applicationSchema.index({ "guardian.email": 1, createdAt: -1 });
