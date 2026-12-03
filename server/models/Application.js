@@ -24,6 +24,7 @@ const applicationSchema = new mongoose.Schema({
   },
   guardian: {
     fullName: { type: String, required: true, trim: true },
+    nationalId: { type: String, trim: true, default: "" },
     relationship: { type: String, required: true },
     phone: { type: String, required: true },
     alternativePhone: { type: String, default: "" },
