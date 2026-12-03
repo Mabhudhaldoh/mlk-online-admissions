@@ -9,7 +9,7 @@ import { requireAdmin } from "../middleware/auth.js";
 const router = Router();
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024, files: 4 },
+  limits: { fileSize: 5 * 1024 * 1024, files: 2 },
   fileFilter: (req, file, cb) => {
     const allowed = ["application/pdf", "image/jpeg", "image/png"];
     cb(allowed.includes(file.mimetype) ? null : new Error("Only PDF, JPG and PNG files are accepted."), allowed.includes(file.mimetype));
@@ -18,9 +18,7 @@ const upload = multer({
 const submitLimit = rateLimit({ windowMs: 60 * 60 * 1000, limit: 8, standardHeaders: true, legacyHeaders: false });
 const uploadFields = upload.fields([
   { name: "birthCertificate", maxCount: 1 },
-  { name: "latestReport", maxCount: 1 },
-  { name: "passportPhoto", maxCount: 1 },
-  { name: "transferLetter", maxCount: 1 }
+  { name: "latestReport", maxCount: 1 }
 ]);
 
 function fileRecord(file) {
@@ -35,8 +33,8 @@ function makeReference() {
 router.post("/", submitLimit, uploadFields, async (req, res) => {
   const body = req.body;
   const f = req.files || {};
-  for (const key of ["birthCertificate", "latestReport", "passportPhoto"]) {
-    if (!f[key]?.[0]) return res.status(400).json({ message: `Please upload the required ${key === "latestReport" ? "latest school report" : key === "passportPhoto" ? "passport-size photograph" : "birth certificate"}.` });
+  for (const key of ["birthCertificate", "latestReport"]) {
+    if (!f[key]?.[0]) return res.status(400).json({ message: `Please upload the required ${key === "latestReport" ? "latest school report" : "birth certificate"}.` });
   }
   let learner, guardian;
   try {
@@ -46,7 +44,7 @@ router.post("/", submitLimit, uploadFields, async (req, res) => {
 
   const required = ["firstName", "surname", "dateOfBirth", "gender", "nationality"];
   if (required.some(k => !String(learner[k] || "").trim())) return res.status(400).json({ message: "Please complete all required learner details." });
-  if (["fullName", "relationship", "phone", "email", "address"].some(k => !String(guardian[k] || "").trim())) return res.status(400).json({ message: "Please complete all required parent/guardian details." });
+  if (["fullName", "nationalId", "relationship", "phone", "email", "address"].some(k => !String(guardian[k] || "").trim())) return res.status(400).json({ message: "Please complete all required parent/guardian details." });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardian.email)) return res.status(400).json({ message: "Enter a valid parent/guardian email address." });
   if (body.declarationAccepted !== "true") return res.status(400).json({ message: "You must accept the declaration before submitting." });
 
@@ -65,9 +63,7 @@ router.post("/", submitLimit, uploadFields, async (req, res) => {
     learner, guardian,
     attachments: {
       birthCertificate: fileRecord(f.birthCertificate[0]),
-      latestReport: fileRecord(f.latestReport[0]),
-      passportPhoto: fileRecord(f.passportPhoto[0]),
-      transferLetter: fileRecord(f.transferLetter?.[0])
+      latestReport: fileRecord(f.latestReport[0])
     },
     declarationAccepted: true,
     statusHistory: [{ status: "Submitted", note: "Application received", changedBy: "System" }]
