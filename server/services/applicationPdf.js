@@ -106,7 +106,6 @@ export function createApplicationPdf(app) {
     section("Parent's / guardian's information");
     pair("Full name", app.guardian?.fullName, "National ID number", app.guardian?.nationalId);
     pair("Relationship to child", app.guardian?.relationship, "Mobile number", app.guardian?.phone);
-    pair("WhatsApp number", app.guardian?.whatsappNumber || "Not provided", "WhatsApp updates consent", app.guardian?.whatsappConsent ? "Yes" : "No");
     pair("Alternative contact number", app.guardian?.alternativePhone, "Email address", app.guardian?.email);
     full("Residential / physical address", app.guardian?.address, 42);
     y += 3;
@@ -123,7 +122,7 @@ export function createApplicationPdf(app) {
       .text("Declaration accepted electronically: YES", 45, y);
     doc.moveTo(42, 790).lineTo(553, 790).strokeColor(line).lineWidth(0.7).stroke();
     doc.fillColor(muted).font("Helvetica").fontSize(7)
-      .text("Martin Luther King Jnr Family of Schools  •  WhatsApp: +263 79 040 5547", 42, 799, { width: 511, align: "center" });
+      .text("Martin Luther King Jnr Family of Schools  •  A Baptist Educational Institution", 42, 799, { width: 511, align: "center" });
     doc.end();
   });
 }
